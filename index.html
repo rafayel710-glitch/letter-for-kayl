@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Letter For You</title>
+<!-- Menambahkan font Caveat untuk isi surat -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&family=Pinyon+Script&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --sky-blue: #6DD3F7;
+    --soft-mint: #E6F4F4;
+    --mid-blue: #7AB4F9;
+    --light-blue: #BBEBFB;
+  }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: linear-gradient(to bottom, var(--light-blue) 0%, var(--sky-blue) 30%, var(--mid-blue) 65%, #2b6b8a 100%);
+    background-attachment: fixed;
+    color: #fff;
+    overflow-x: hidden;
+    font-size: 16px;
+  }
+
+  .emoji-img {
+    display: inline-block;
+    vertical-align: middle;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.55));
+    user-select: none;
+  }
+
+  /* =========================================
+     BACKGROUND ELEMENTS
+  ========================================= */
+  .particle {
+    position: fixed; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 10px 2px var(--light-blue);
+    pointer-events: none; z-index: 1;
+    animation: floatParticle linear infinite;
+  }
+  @keyframes floatParticle {
+    0% { transform: translateY(100vh) translateX(0) scale(0.5); opacity: 0; }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) translateX(50px) scale(1.2); opacity: 0; }
+  }
+
+  .floating-heart {
+    position: fixed; bottom: -10vh; pointer-events: none; z-index: 1;
+    animation: floatHeart linear infinite;
+    filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--sky-blue));
+    opacity: 0;
+  }
+  @keyframes floatHeart {
+    0% { transform: translateY(0) translateX(0) scale(0.5) rotate(-15deg); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-110vh) translateX(50px) scale(1.2) rotate(15deg); opacity: 0; }
+  }
+
+  .ocean-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+
+  .fish {
+    position: absolute; opacity: 0.7;
+    animation: swim linear infinite;
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.85));
+    transform: scaleX(-1);
+  }
+  @keyframes swim {
+    from { transform: scaleX(-1) translateX(10vw) translateY(0); }
+    to { transform: scaleX(-1) translateX(-110vw) translateY(-30px); }
+  }
+
+  .bubble {
+    position: absolute; bottom: -40px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(187,235,251,0.2));
+    box-shadow: inset -2px -2px 6px rgba(255,255,255,0.8), 0 0 15px rgba(109,211,247,0.5);
+    animation: rise linear infinite; opacity: 0;
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+    10% { opacity: 0.9; }
+    50% { transform: translateY(-50vh) translateX(20px) scale(1); opacity: 0.7; }
+    100% { transform: translateY(-110vh) translateX(-20px) scale(1.1); opacity: 0; }
+  }
+
+  .seaweed-container {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 150px;
+    pointer-events: none; z-index: 1; display: flex; justify-content: space-around; align-items: flex-end; opacity: 0.7;
+  }
+  .seaweed {
+    width: 10px; height: 80px; background: linear-gradient(to top, #2b6b8a, var(--sky-blue));
+    border-radius: 50% 50% 0 0; transform-origin: bottom center;
+    animation: swayWeed 4s ease-in-out infinite alternate;
+  }
+  .seaweed:nth-child(even) { height: 110px; width: 15px; background: linear-gradient(to top, #3A7CA5, var(--light-blue)); animation-duration: 5s; animation-delay: -1s; }
+  .seaweed:nth-child(3n) { height: 60px; width: 8px; background: linear-gradient(to top, #1d4d66, var(--mid-blue)); animation-duration: 3.5s; animation-delay: -2s; }
+  @keyframes swayWeed { 0% { transform: rotate(-15deg) skewX(-5deg); } 100% { transform: rotate(15deg) skewX(5deg); } }
+
+  /* =========================================
+     AUDIO BAR
+  ========================================= */
+  #audio-bar {
+    position: fixed; top: 15px; right: 15px; display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 30px; backdrop-filter: blur(10px); z-index: 200;
+    opacity: 0; visibility: hidden; transform: translateY(-20px);
+    transition: all 0.5s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+  #audio-bar.show { opacity: 1; visibility: visible; transform: translateY(0); }
+  #audio-bar button { background: none; border: none; color: #fff; cursor: pointer; font-size: 1rem; outline: none; display: flex; align-items: center; text-shadow: 0 0 5px var(--sky-blue); }
+  .visualizer { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .visualizer span { display: block; width: 2px; background: #fff; border-radius: 2px; animation: bounceBar 1s ease-in-out infinite alternate; box-shadow: 0 0 5px #fff; }
+  .visualizer span:nth-child(1) { height: 4px; animation-delay: 0.1s; }
+  .visualizer span:nth-child(2) { height: 10px; animation-delay: 0.3s; }
+  .visualizer span:nth-child(3) { height: 6px; animation-delay: 0.2s; }
+  .visualizer span:nth-child(4) { height: 12px; animation-delay: 0.4s; }
+  @keyframes bounceBar { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1); } }
+  .paused .visualizer span { animation-play-state: paused; height: 4px; }
+
+  /* =========================================
+     ENTRANCE
+  ========================================= */
+  #entrance {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.4), transparent 50%),
+                radial-gradient(circle at 50% 100%, rgba(122,180,249,0.8), transparent 70%),
+                linear-gradient(to bottom, var(--light-blue) 0%, var(--sky-blue) 60%, var(--mid-blue) 100%);
+    z-index: 100; transition: opacity 1.2s ease, visibility 1.2s; overflow: hidden;
+  }
+  #entrance.hidden { opacity: 0; visibility: hidden; }
+
+  .entrance-rays {
+    position: absolute; top: 50%; left: 50%;
+    width: 700px; height: 700px;
+    transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 0;
+  }
+  .entrance-rays::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg,
+      transparent 0deg, rgba(255,255,255,0.18) 20deg, transparent 45deg,
+      transparent 80deg, rgba(255,255,255,0.12) 100deg, transparent 125deg,
+      transparent 180deg, rgba(255,255,255,0.15) 200deg, transparent 225deg,
+      transparent 280deg, rgba(255,255,255,0.18) 305deg, transparent 330deg);
+    animation: raysRotate 30s linear infinite;
+  }
+  @keyframes raysRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .entrance-decor { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+
+  .entrance-star {
+    position: absolute; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 2px rgba(255,255,255,0.9), 0 0 14px 4px var(--light-blue);
+    animation: entranceTwinkle ease-in-out infinite alternate;
+  }
+  @keyframes entranceTwinkle {
+    0%   { opacity: 0.1; transform: scale(0.4); }
+    100% { opacity: 1;   transform: scale(1.15); }
+  }
+
+  .entrance-floater {
+    position: absolute;
+    animation: entranceFloat ease-in-out infinite alternate;
+  }
+  @keyframes entranceFloat {
+    0%   { transform: translateY(0) translateX(0) rotate(-15deg) scale(1); opacity: 0.55; }
+    50%  { opacity: 1; }
+    100% { transform: translateY(-40px) translateX(15px) rotate(15deg) scale(1.15); opacity: 0.85; }
+  }
+
+  .entrance-bubble {
+    position: absolute; bottom: -50px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(187,235,251,0.15));
+    box-shadow: inset -2px -2px 6px rgba(255,255,255,0.8), 0 0 15px rgba(109,211,247,0.5);
+    animation: entranceBubbleUp linear infinite; opacity: 0;
+  }
+  @keyframes entranceBubbleUp {
+    0%   { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; }
+    15%  { opacity: 0.9; }
+    85%  { opacity: 0.5; }
+    100% { transform: translateY(-110vh) translateX(40px) scale(1.2); opacity: 0; }
+  }
+
+  .entrance-wave {
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 120px;
+    z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .entrance-wave .wave {
+    position: absolute; left: -10%;
+    width: 120%; height: 90px;
+    border-radius: 50%;
+    background: rgba(187,235,251,0.45);
+    animation: waveSway 6s ease-in-out infinite alternate;
+  }
+  .entrance-wave .wave:nth-child(2) {
+    background: rgba(255,255,255,0.3);
+    bottom: -15px; height: 80px;
+    animation-duration: 8s; animation-direction: alternate-reverse;
+  }
+  .entrance-wave .wave:nth-child(3) {
+    background: rgba(109,211,247,0.35);
+    bottom: -30px; height: 100px;
+    animation-duration: 10s;
+  }
+  @keyframes waveSway {
+    0%   { transform: translateX(-5%) scaleY(1); }
+    100% { transform: translateX(5%) scaleY(1.15); }
+  }
+
+  .entrance-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 0 15px; width: 100%; max-width: 400px;
+  }
+
+  .entrance-title {
+    position: relative;
+    font-family: 'Pinyon Script', cursive; font-size: clamp(2.5rem, 10vw, 4rem); color: #fff; line-height: 1.2;
+    text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(255,255,255,0.6), 0 0 40px var(--light-blue);
+    animation: textGlow 3s ease-in-out infinite alternate;
+    margin-bottom: 10px;
+  }
+  .entrance-title::before {
+    content: ''; position: absolute; inset: -50px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.25), transparent 70%);
+    z-index: -1; animation: titlePulse 3s ease-in-out infinite alternate;
+  }
+  @keyframes titlePulse {
+    0%   { transform: scale(0.9); opacity: 0.5; }
+    100% { transform: scale(1.1); opacity: 0.9; }
+  }
+  @keyframes textGlow {
+    0%   { text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(255,255,255,0.6), 0 0 40px var(--light-blue); }
+    100% { text-shadow: 0 0 15px rgba(255,255,255,1), 0 0 30px rgba(255,255,255,0.8), 0 0 60px var(--sky-blue); }
+  }
+
+  .entrance-sub {
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.1rem;
+    margin-bottom: 30px; letter-spacing: 1px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.5);
+  }
+
+  .entrance-input-wrap { width: 100%; display: flex; justify-content: center; }
+  .entrance-input-wrap input {
+    padding: 12px 20px; border: 1px solid rgba(255,255,255,0.7); border-radius: 40px; font-size: 1rem;
+    width: 100%; max-width: 280px; text-align: center; outline: none; background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px); color: #fff; font-family: 'Cormorant Garamond', serif; letter-spacing: 1px;
+    box-shadow: 0 0 20px rgba(187,235,251,0.4), inset 0 0 20px rgba(255,255,255,0.2);
+    transition: all .3s; margin-bottom: 20px;
+  }
+  .entrance-input-wrap input::placeholder { color: rgba(255,255,255,0.8); font-style: italic; }
+  .entrance-input-wrap input:focus {
+    box-shadow: 0 0 30px rgba(255,255,255,0.8), inset 0 0 20px rgba(255,255,255,0.3);
+    border-color: #fff; background: rgba(255,255,255,0.3);
+  }
+
+  .enter-btn {
+    position: relative;
+    padding: 12px 40px; border: 2px solid rgba(255,255,255,0.6); border-radius: 40px;
+    background: rgba(255,255,255,0.15); color: #fff; font-size: 1rem; cursor: pointer;
+    font-family: 'Cinzel', serif; letter-spacing: 3px; backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(255,255,255,0.3); transition: all .35s;
+  }
+  .enter-btn::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 40px;
+    border: 2px solid rgba(255,255,255,0.55);
+    animation: btnPulse 2.2s ease-out infinite; pointer-events: none;
+  }
+  @keyframes btnPulse {
+    0%   { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+  .enter-btn:hover {
+    background: rgba(255,255,255,0.4);
+    box-shadow: 0 0 40px rgba(255,255,255,0.9);
+    transform: scale(1.05);
+  }
+
+  /* =========================================
+     MAIN
+  ========================================= */
+  #main { opacity: 0; transition: opacity 1.4s ease; position: relative; z-index: 2; }
+  #main.show { opacity: 1; }
+
+  /* =========================================
+     INTRO SECTION
+  ========================================= */
+  .intro-section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 80px 20px 60px;
+    text-align: center; position: relative; width: 100%;
+  }
+
+  .intro-inner {
+    max-width: 500px; width: 100%;
+    padding: 40px 30px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15), inset 0 0 20px rgba(255,255,255,0.15);
+    animation: introFadeIn 1.4s ease both;
+  }
+  @keyframes introFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .intro-inner p {
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    margin-bottom: 14px;
+    text-shadow: 0 0 12px rgba(255,255,255,0.4);
+  }
+  .intro-inner p:last-child { margin-bottom: 0; }
+
+  .intro-lead {
+    font-style: italic;
+    opacity: 0.9;
+    letter-spacing: 1px;
+  }
+
+  .intro-big {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.2rem, 4.5vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1.8;
+    margin: 15px 0 20px !important;
+  }
+
+  .intro-date {
+    display: inline-block;
+    color: #fff;
+    padding: 3px 16px;
+    background: rgba(255,255,255,0.22);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 0 20px rgba(187,235,251,0.6);
+    white-space: nowrap;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1.5px;
+  }
+
+  .intro-eng {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #fff;
+    text-shadow: 0 0 15px var(--light-blue);
+    margin-top: 15px !important;
+    letter-spacing: 0.5px;
+  }
+
+  .scroll-hint {
+    margin-top: 55px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 0 10px rgba(255,255,255,0.6);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '↓';
+    font-size: 1.8rem;
+    animation: arrowBounce 1.5s ease-in-out infinite;
+    text-shadow: 0 0 15px var(--sky-blue);
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 1; }
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(8px); }
+  }
+
+  /* =========================================
+     SURAT & AMPLOP
+  ========================================= */
+  .letter-section {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 15px; position: relative; width: 100%;
+  }
+
+  .title-section {
+    font-family: 'Cinzel', serif; font-size: clamp(1.5rem, 6vw, 2.2rem); font-weight: 600;
+    text-align: center; letter-spacing: 2px; margin-bottom: 40px;
+    text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 40px var(--sky-blue);
+  }
+
+  .click-hint {
+    font-family: 'Cinzel', serif; letter-spacing: 2px; font-size: 0.95rem;
+    color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.8);
+    margin-bottom: 20px; animation: pulseText 2s infinite; z-index: 10;
+  }
+  @keyframes pulseText { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+  .click-hint.hide { display: none; }
+
+  .envelope-container {
+    position: relative; width: 100%; max-width: 400px; cursor: pointer; z-index: 10;
+    transition: transform 0.5s ease, opacity 0.6s ease;
+  }
+  .envelope-container:hover { transform: translateY(-5px) scale(1.02); }
+  .envelope-container.fade-out { opacity: 0; transform: scale(0.9) translateY(-20px); pointer-events: none; }
+
+  .envelope {
+    position: relative; width: 100%; height: 240px;
+    background: #E6F4F4; border-radius: 10px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2), 0 0 20px rgba(187,235,251,0.5);
+    overflow: hidden;
+  }
+  .env-flap-top {
+    position: absolute; top: 0; left: 0; width: 100%; height: 55%;
+    background: #BBEBFB; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .env-body {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+    background: #9AD7F5; clip-path: polygon(0 100%, 100% 100%, 100% 45%, 50% 75%, 0 45%);
+  }
+  .env-body::before {
+    content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to top right, transparent 49.5%, rgba(255,255,255,0.6) 50%, transparent 50.5%),
+                linear-gradient(to top left, transparent 49.5%, rgba(255,255,255,0.6) 50%, transparent 50.5%);
+  }
+
+  .seal {
+    position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%);
+    width: 60px; height: 60px;
+    background: radial-gradient(circle at 30% 30%, #ff4d6d, #8e0038);
+    border-radius: 50%; z-index: 5;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.3), inset 0 0 10px rgba(0,0,0,0.5);
+    transition: all 0.4s ease;
+  }
+  .seal::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f90d.png') center/28px no-repeat;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+  }
+
+  #white-overlay {
+    position: fixed; inset: 0; background: #fff;
+    opacity: 0; visibility: hidden; z-index: 999;
+    transition: opacity 0.8s ease, visibility 0.8s; pointer-events: none;
+  }
+  #white-overlay.active { opacity: 1; visibility: visible; }
+
+  #actual-letter {
+    display: none; width: 100%; max-width: 500px; z-index: 10;
+    background: rgba(230,244,244,0.2); backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.5); border-radius: 15px;
+    padding: 35px 30px; opacity: 0; transform: translateY(30px);
+    transition: opacity 1s ease, transform 1s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2), inset 0 0 20px rgba(255,255,255,0.2);
+  }
+  #actual-letter.show { opacity: 1; transform: translateY(0); }
+
+  .letter .greeting { 
+    font-family: 'Great Vibes', cursive; 
+    font-size: 2.5rem; 
+    color: #fff; 
+    margin-bottom: 25px; 
+    line-height: 1.2; 
+    text-shadow: 0 0 15px rgba(255,255,255,0.8); 
+  }
+  
+  /* Menggunakan font Caveat untuk paragraf surat */
+  .letter p { 
+    margin-bottom: 18px; 
+    white-space: pre-line; 
+    color: #fff; 
+    font-family: 'Caveat', cursive; 
+    font-size: 1.6rem; 
+    line-height: 1.4; 
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 8px rgba(255,255,255,0.3);
+  }
+  .letter p .emoji-img { vertical-align: -0.2em; }
+  
+  .letter .sign { 
+    margin-top: 30px; 
+    text-align: right; 
+    font-style: italic; 
+    color: var(--light-blue); 
+    font-family: 'Caveat', cursive;
+    font-size: 1.8rem; 
+  }
+</style>
+</head>
+<body>
+
+<div id="white-overlay"></div>
+<div id="particles-container"></div>
+<div id="hearts-container"></div>
+
+<div class="ocean-layer">
+  <img class="fish" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f420.png" onerror="this.style.display='none'" style="top:12%; animation-duration:24s; animation-delay:0s; width:26px; height:26px;" alt="">
+  <img class="fish" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f41f.png" onerror="this.style.display='none'" style="top:35%; animation-duration:32s; animation-delay:-8s; width:34px; height:34px;" alt="">
+  <img class="fish" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f421.png" onerror="this.style.display='none'" style="top:58%; animation-duration:28s; animation-delay:-15s; width:26px; height:26px;" alt="">
+  <img class="fish" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f420.png" onerror="this.style.display='none'" style="top:75%; animation-duration:36s; animation-delay:-5s; width:30px; height:30px;" alt="">
+
+  <div class="bubble" style="left:8%;  width:12px; height:12px; animation-duration:9s;  animation-delay:0s;"></div>
+  <div class="bubble" style="left:28%; width:16px; height:16px; animation-duration:14s; animation-delay:-5s;"></div>
+  <div class="bubble" style="left:52%; width:14px; height:14px; animation-duration:16s; animation-delay:-7s;"></div>
+  <div class="bubble" style="left:72%; width:18px; height:18px; animation-duration:18s; animation-delay:-10s;"></div>
+</div>
+
+<div class="seaweed-container">
+  <div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div>
+  <div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div>
+  <div class="seaweed"></div><div class="seaweed"></div><div class="seaweed"></div>
+</div>
+
+<div id="audio-bar" class="paused">
+  <button onclick="toggleAudio()" id="audio-toggle">▶</button>
+  <div class="visualizer"><span></span><span></span><span></span><span></span></div>
+</div>
+
+<!-- ENTRANCE -->
+<div id="entrance">
+  <div class="entrance-rays"></div>
+  <div class="entrance-decor" id="entranceDecor"></div>
+
+  <div class="entrance-content">
+    <div class="entrance-title">Messages <br> for you</div>
+    <div class="entrance-sub">isi namamu dulu ya...</div>
+    <div class="entrance-input-wrap">
+      <input type="text" id="nameInput" placeholder="Ketik namamu di sini" maxlength="30">
+    </div>
+    <button class="enter-btn" onclick="enterSite()">MASUK</button>
+  </div>
+
+  <div class="entrance-wave">
+    <div class="wave"></div>
+    <div class="wave"></div>
+    <div class="wave"></div>
+  </div>
+</div>
+
+<div id="main">
+
+  <!-- INTRO -->
+  <section class="intro-section">
+    <div class="intro-inner">
+      <p class="intro-lead">Tahu nggak sih...</p>
+      <p class="intro-big">Kita udah berteman sejak<br><span class="intro-date">3 Juli 2025</span></p>
+      <p class="intro-lead">Itulah perbincangan kita yang pertama.</p>
+      <p class="intro-eng">"you bring so much happiness into my life"</p>
+    </div>
+    <div class="scroll-hint">scroll ke bawah</div>
+  </section>
+
+  <!-- SURAT -->
+  <section class="letter-section">
+    <div class="title-section">My letter for you</div>
+
+    <div class="click-hint" id="clickHint">Klik untuk membuka</div>
+
+    <div class="envelope-container" id="envelopeContainer" onclick="openLetter()">
+      <div class="envelope">
+        <div class="env-flap-top"></div>
+        <div class="env-body"></div>
+        <div class="seal"></div>
+      </div>
+    </div>
+
+    <div id="actual-letter" class="letter">
+      <div class="greeting">My dearest Kayla,</div>
+      <p>kamu inget ga kay? dulu tuh aku pernah mau nulis surat dan mau aku kasih ke kamu. tapi aku dulu bingung, apa yang aku pengen tulis ya? saking banyaknya hal baik dari diri kamu, mungkin web ini bakal jadi panjang banget kalo aku tulis semuanya! hehe</p>
+      
+      <p>the most important one is that you bring joy and makes people around you smiles. kamu orangnya asik dan mudah buat diajak bercanda! kalo orang2 ngobrol sama kamu, rasanya mereka gaperlu takut apapun. mereka gaakan ngerasa takut dijudge, takut ga didengerin, atau takut ga direspon, because you would never do that, kay. kamu mau dengerin apapun yang orang ceritain, apapun itu. kamu juga ga segan-segan nolongin orang yang butuh bantuan kamu, tanpa mengharap imbalan apapun. di jaman sekarang dimana semua orang memiliki niat terselubung, masih ada kamu yang beneran tulus sama orang. siapapun yang berteman sama kamu, pasti merasa beruntung, kay. mereka bakal percaya sama kamu lebih dari siapapun.</p>
+      
+      <p>sayangnya, aku yang sudah pernah menjadi teman duduk semejamu, malah melakukan banyak kesalahan ke kamu, baik yang disengaja ataupun tidak, untuk segala kesalahanku, aku dengan setulus hati meminta maaf... semoga meskipun salahku sebanyak bintang di langit, kamu mau maafin aku kay, xixi :p also, kalau kamu pernah berbuat salah ke aku, aman aja! aku sudah memaafkan seeeemuuaaaanyaaaa <img class="emoji-img" onerror="this.style.display='none'" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f63d.png" width="22" height="22" alt=""><img class="emoji-img" onerror="this.style.display='none'" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f497.png" width="22" height="22" alt=""></p>
+      
+      <p>kalo suatu saat kamu sedih atau butuh someone to talk, i'm here for u, kay. kamu bisa selalu chat aku, bahkan call kalau kamu maunya begitu. i'll listen to everything you said. because i appreciate our friendship sooooo much, dan aku gamau kamu ngerasa sendirian saat sedih. you're important kay, and your happiness is no less important.</p>
+      
+      <p>You don't have to be shy around me, because i'll gladly accept all of you.</p>
+      
+      <p>setiap pertemanan ada masanya, dan kalau suatu saat pertemanan kita usai, aku harap kamu mengingat sebagian kecil pertemanan kita, kay. tapi bohong kalau aku ga pengen pertemanan kita kekal <img class="emoji-img" onerror="this.style.display='none'" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f63f.png" width="22" height="22" alt=""> ah, ingat juga, aku bakal selalu bangga sama setiap hal yang kamu capai, se-sederhana apapun itu! don't forget to take care of yourself, kay <img class="emoji-img" onerror="this.style.display='none'" src="https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/1f495.png" width="22" height="22" alt=""></p>
+      
+      <div class="sign">— dengan hangat</div>
+    </div>
+  </section>
+</div>
+
+<audio id="bgAudio" loop>
+  <source src="lagu.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // === Base URL emoji Apple ===
+  const APPLE_EMOJI = 'https://cdn.jsdelivr.net/gh/iamcal/emoji-data@master/img-apple-160/';
+
+  // === 0. Dekorasi ENTRANCE ===
+  const entranceDecor = document.getElementById('entranceDecor');
+
+  // 22 titik cahaya berkelip
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement('div');
+    s.classList.add('entrance-star');
+    const size = Math.random() * 3 + 2;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 2.5 + 2) + 's';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    entranceDecor.appendChild(s);
+  }
+
+  // Emoji Apple melayang
+  const floaterCodes = ['2764-fe0f', '1f90d', '1f499', '1f41a', '1f30a', '2728'];
+  for (let i = 0; i < 9; i++) {
+    const f = document.createElement('img');
+    f.classList.add('entrance-floater');
+    const code = floaterCodes[Math.floor(Math.random() * floaterCodes.length)];
+    f.src = APPLE_EMOJI + code + '.png';
+    f.onerror = function() { this.style.display = 'none'; };
+    const size = Math.random() * 12 + 18;
+    f.style.width = size + 'px';
+    f.style.height = size + 'px';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.top = Math.random() * 100 + '%';
+    f.style.animationDuration = (Math.random() * 3 + 3) + 's';
+    f.style.animationDelay = (Math.random() * 3) + 's';
+    entranceDecor.appendChild(f);
+  }
+
+  // Gelembung naik
+  for (let i = 0; i < 10; i++) {
+    const b = document.createElement('div');
+    b.classList.add('entrance-bubble');
+    const size = Math.random() * 18 + 8;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.animationDuration = (Math.random() * 8 + 8) + 's';
+    b.style.animationDelay = (Math.random() * 8) + 's';
+    entranceDecor.appendChild(b);
+  }
+
+  // === 1. Partikel Background ===
+  const particleContainer = document.getElementById('particles-container');
+  for (let i = 0; i < 20; i++) {
+    let p = document.createElement('div');
+    p.classList.add('particle');
+    let size = Math.random() * 3 + 1;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+    p.style.animationDelay = Math.random() * 10 + 's';
+    particleContainer.appendChild(p);
+  }
+
+  // === 2. Hati Apple Melayang ===
+  const heartContainer = document.getElementById('hearts-container');
+  const heartCodes = ['2764-fe0f', '1f90d', '1f499'];
+  for (let i = 0; i < 12; i++) {
+    let h = document.createElement('img');
+    h.classList.add('floating-heart');
+    const code = heartCodes[Math.floor(Math.random() * heartCodes.length)];
+    h.src = APPLE_EMOJI + code + '.png';
+    h.onerror = function() { this.style.display = 'none'; };
+    const size = Math.random() * 12 + 16;
+    h.style.width = size + 'px';
+    h.style.height = size + 'px';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDuration = (Math.random() * 8 + 8) + 's';
+    h.style.animationDelay = Math.random() * 10 + 's';
+    heartContainer.appendChild(h);
+  }
+
+  // === 3. Logika Masuk, Audio, dan Surat ===
+  const audio = document.getElementById('bgAudio');
+  const audioBar = document.getElementById('audio-bar');
+  const audioToggle = document.getElementById('audio-toggle');
+
+  function enterSite() {
+    const name = document.getElementById('nameInput').value.trim();
+    if (!name) {
+      alert('Isi namamu dulu ya 😊');
+      return;
+    }
+    document.getElementById('entrance').classList.add('hidden');
+    setTimeout(() => {
+      document.getElementById('main').classList.add('show');
+    }, 400);
+    audioBar.classList.add('show');
+    let playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.then(_ => {
+        audioBar.classList.remove('paused');
+        audioToggle.textContent = '⏸';
+      }).catch(error => {
+        audioBar.classList.add('paused');
+        audioToggle.textContent = '▶';
+      });
+    }
+  }
+
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') enterSite();
+  });
+
+  function toggleAudio() {
+    if (audio.paused) {
+      audio.play();
+      audioBar.classList.remove('paused');
+      audioToggle.textContent = '⏸';
+    } else {
+      audio.pause();
+      audioBar.classList.add('paused');
+      audioToggle.textContent = '▶';
+    }
+  }
+
+  let isOpen = false;
+  function openLetter() {
+    if (isOpen) return;
+    isOpen = true;
+
+    const envelope = document.getElementById('envelopeContainer');
+    const hint = document.getElementById('clickHint');
+    const overlay = document.getElementById('white-overlay');
+    const actualLetter = document.getElementById('actual-letter');
+
+    // Hint hilang total
+    hint.classList.add('hide');
+    envelope.classList.add('fade-out');
+
+    setTimeout(() => { overlay.classList.add('active'); }, 300);
+
+    setTimeout(() => {
+      envelope.style.display = 'none';
+      actualLetter.style.display = 'block';
+      const letterTop = actualLetter.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: letterTop, behavior: 'smooth' });
+    }, 1100);
+
+    setTimeout(() => {
+      overlay.classList.remove('active');
+      setTimeout(() => { actualLetter.classList.add('show'); }, 200);
+    }, 1400);
+  }
+</script>
+</body>
+</html>
